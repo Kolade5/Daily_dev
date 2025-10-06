@@ -1,0 +1,45 @@
+version: '3.3'
+
+services:
+  backend:
+    build: ./daily.dev-backend
+    container_name: backend
+    env_file:
+      - ./daily.dev-backend/.env
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    networks:
+      - daily-net
+
+  frontend:
+    build: ./daily.dev-frontend
+    container_name: frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      - daily-net
+
+  db:
+    image: postgres:16-alpine
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - daily-net
+
+volumes:
+  pgdata:
+
+networks:
+  daily-net:
